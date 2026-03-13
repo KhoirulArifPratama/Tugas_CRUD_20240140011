@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen KTP Pro - Digital Governance</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-soft: #eef2ff;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-body: #f1f5f9;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1e293b;
+            padding-bottom: 50px;
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        /* Navbar/Header Area */
+        .header-section {
+            background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+            padding: 60px 0 100px;
+            color: white;
+            margin-bottom: -60px;
+        }
+
+        /* Form Customization */
+        .form-label { font-weight: 600; font-size: 0.85rem; color: var(--secondary); margin-bottom: 6px; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+
+        /* Table Styling */
+        .table thead th {
+            background-color: #f8fafc;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--secondary);
+            border-top: none;
+            padding: 15px 20px;
+        }
+
+        .badge-ktp {
+            font-family: 'Monaco', 'Consolas', monospace;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .search-box {
+            position: relative;
+        }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+        }
+        .search-box input {
+            padding-left: 40px;
+            border-radius: 10px;
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-section text-center">
+    <div class="container">
+        <h2 class="fw-bold"><i class="fa-solid fa-id-card me-2"></i> Dashboard Kependudukan</h2>
+        <p class="opacity-75">Sistem Pencatatan Sipil Terintegrasi Modern</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary text-white rounded-3 p-2 me-3">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <h5 id="formTitle" class="m-0 fw-bold">Input Data Penduduk</h5>
+                </div>
+
+                <form id="ktpForm">
+                    <input type="hidden" id="ktpId">
+                    <div class="mb-3">
+                        <label class="form-label">Nomor KTP (NIK)</label>
+                        <input type="text" id="nomorKtp" class="form-control" maxlength="16" placeholder="Masukkan 16 digit NIK" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" id="namaLengkap" class="form-control" placeholder="Nama sesuai ijazah" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Domisili</label>
+                        <textarea id="alamat" class="form-control" rows="3" placeholder="Nama jalan, RT/RW, Kec, Kota" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tanggal Lahir</label>
+                            <input type="date" id="tanggalLahir" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Gender</label>
+                            <select id="jenisKelamin" class="form-select" required>
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" id="btnSubmit" class="btn btn-primary w-100 py-2 mt-3 fw-bold">
+                        <span id="btnText">Simpan Data</span>
+                    </button>
+                    <button type="button" id="btnCancel" onclick="resetForm()" class="btn btn-light w-100 mt-2 text-secondary" style="display:none;">Batalkan</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card overflow-hidden">
+                <div class="p-4 bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h5 class="m-0 fw-bold">Daftar Penduduk</h5>
+                        <small class="text-muted">Total terdaftar: <span id="dataCount" class="fw-bold text-primary">0</span> orang</small>
+                    </div>
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Cari NIK atau Nama...">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th class="ps-4">Identitas Penduduk</th>
+                            <th>Gender & Alamat</th>
+                            <th class="text-end pe-4">Aksi</th>
+                        </tr>
+                        </thead>
+                        <tbody id="ktpTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="text-center py-5 d-none">
+                    <img src="https://illustrations.popsy.co/blue/waiting.svg" alt="Empty" style="width: 150px;">
+                    <p class="mt-3 text-muted">Belum ada data penduduk yang tersimpan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Konfigurasi
+    const API_URL = '/ktp';
+    let allData = [];
+
+    // Load Data Utama
+    function loadData() {
+        showLoading(true);
+        $.get(API_URL, function(data) {
+            allData = data;
+            renderTable(data);
+            $('#dataCount').text(data.length);
+            showLoading(false);
+        }).fail(() => {
+            showError("Gagal mengambil data dari server.");
+            showLoading(false);
+        });
+    }
+
+    // Render Table dengan Filter
+    function renderTable(data) {
+        let rows = '';
+        if (data.length === 0) {
+            $('#emptyState').removeClass('d-none');
+            $('#ktpTableBody').html('');
+            return;
+        }
+
+        $('#emptyState').addClass('d-none');
+        data.forEach(ktp => {
+            const ktpJson = JSON.stringify(ktp).replace(/"/g, '&quot;');
+            rows += `
+                <tr>
+                    <td class="ps-4">
+                        <div class="badge-ktp mb-1 d-inline-block">${ktp.nomorKtp}</div>
+                        <div class="fw-bold">${ktp.namaLengkap}</div>
+                        <div class="small text-muted"><i class="fa-solid fa-calendar-days me-1"></i>${ktp.tanggalLahir}</div>
+                    </td>
+                    <td>
+                        <span class="badge ${ktp.jenisKelamin === 'Laki-laki' ? 'bg-info' : 'bg-warning'} text-dark mb-1" style="font-size: 10px;">
+                            ${ktp.jenisKelamin}
+                        </span>
+                        <div class="small text-truncate" style="max-width: 200px;">${ktp.alamat}</div>
+                    </td>
+                    <td class="text-end pe-4">
+                        <button onclick="fillForm(${ktpJson})" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="deleteData(${ktp.id})" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        });
+        $('#ktpTableBody').html(rows);
+    }
+
+    // Live Search Logic
+    $('#searchInput').on('keyup', function() {
+        const value = $(this).val().toLowerCase();
+        const filtered = allData.filter(item =>
+            item.namaLengkap.toLowerCase().includes(value) ||
+            item.nomorKtp.includes(value)
+        );
+        renderTable(filtered);
+    });
+
+    // Form Handling
+    $('#ktpForm').submit(function(e) {
+        e.preventDefault();
+        const id = $('#ktpId').val();
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${API_URL}/${id}` : API_URL;
+
+        const payload = {
+            nomorKtp: $('#nomorKtp').val(),
+            namaLengkap: $('#namaLengkap').val(),
+            alamat: $('#alamat').val(),
+            tanggalLahir: $('#tanggalLahir').val(),
+            jenisKelamin: $('#jenisKelamin').val()
+        };
+
+        // UI Feedback
+        $('#btnSubmit').prop('disabled', true).html('<span class="loader"></span> Processing...');
+
+        $.ajax({
+            url: url,
+            type: method,
+            contentType: 'application/json',
+            data: JSON.stringify(payload),
+            success: function() {
+                Swal.fire({
+                    icon: 'success',
+                    title: id ? 'Data Diperbarui!' : 'Data Tersimpan!',
+                    text: 'Informasi penduduk berhasil masuk ke database.',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                resetForm();
+                loadData();
+            },
+            error: function(xhr) {
+                showError("Gagal memproses data. Cek kembali inputan Anda.");
+            },
+            complete: function() {
+                $('#btnSubmit').prop('disabled', false).html('<span id="btnText">Simpan Data</span>');
+            }
+        });
+    });
+
+    // CRUD Helper Functions
+    function fillForm(ktp) {
+        $('#ktpId').val(ktp.id);
+        $('#nomorKtp').val(ktp.nomorKtp);
+        $('#namaLengkap').val(ktp.namaLengkap);
+        $('#alamat').val(ktp.alamat);
+        $('#tanggalLahir').val(ktp.tanggalLahir);
+        $('#jenisKelamin').val(ktp.jenisKelamin);
+
+        $('#formTitle').text('Edit Data Penduduk');
+        $('#btnSubmit').addClass('btn-success').removeClass('btn-primary').find('#btnText').text('Simpan Perubahan');
+        $('#btnCancel').show();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+        $('#ktpForm')[0].reset();
+        $('#ktpId').val('');
+        $('#formTitle').text('Input Data Penduduk');
+        $('#btnSubmit').addClass('btn-primary').removeClass('btn-success').find('#btnText').text('Simpan Data');
+        $('#btnCancel').hide();
+    }
+
+    function deleteData(id) {
+        Swal.fire({
+            title: 'Apakah Anda yakin?',
+            text: "Data yang dihapus tidak dapat dipulihkan!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `${API_URL}/${id}`,
+                    type: 'DELETE',
+                    success: function() {
+                        Swal.fire('Terhapus!', 'Data penduduk telah dihapus.', 'success');
+                        loadData();
+                    },
+                    error: function() { showError("Gagal menghapus data."); }
+                });
+            }
+        });
+    }
+
+    function showError(msg) {
+        Swal.fire({ icon: 'error', title: 'Oops...', text: msg });
+    }
+
+    function showLoading(isLoading) {
+        if(isLoading) {
+            $('#ktpTableBody').css('opacity', '0.5');
+        } else {
+            $('#ktpTableBody').css('opacity', '1');
+        }
+    }
+
+    $(document).ready(loadData);
+</script>
+</body>
+</html>
